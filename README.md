@@ -2,6 +2,10 @@
 
 Dashboard peringatan dini churn pelanggan berbasis Flask. Aplikasi memberi skor risiko, mengelompokkan pelanggan, dan membantu tim retensi mencatat tindak lanjut.
 
+## Aplikasi live
+
+[Buka Sinyal di Railway](https://sinyal-churn-production.up.railway.app/)
+
 ## Fitur
 
 - Prediksi churn menggunakan beberapa model klasifikasi dan validasi silang.
@@ -35,6 +39,7 @@ Akun lokal:
 | Tim retensi | `retensi@sinyal.id` | `retensi123` |
 
 Kredensial tersebut hanya untuk development/test. Jangan gunakan di deployment publik.
+Untuk aplikasi live, gunakan email akun yang sama dengan kata sandi produksi yang disetel di Railway.
 
 ## Deploy ke Railway
 
@@ -65,7 +70,7 @@ Railway menggunakan Railpack untuk mendeteksi dan membangun aplikasi Python.
 
 5. Tambahkan persistent volume ke layanan aplikasi pada path `/data`. Atur health check path ke `/health` dengan timeout 300 detik.
 6. Deploy aplikasi. Proses pertama menyiapkan tabel, memuat dataset contoh, dan melatih model; proses ini bisa memerlukan beberapa menit.
-7. Setelah deployment sehat, aktifkan **Generate Domain** pada Networking. Buka domain Railway dan masuk menggunakan email akun di atas dengan kata sandi produksi yang kamu atur.
+7. Setelah deployment sehat, aktifkan **Generate Domain** pada Networking. Domain aplikasi saat ini: [sinyal-churn-production.up.railway.app](https://sinyal-churn-production.up.railway.app/). Masuk menggunakan email akun dan kata sandi produksi yang kamu atur.
 
 Database MySQL sebaiknya tetap privat. Aktifkan backup sebelum memasukkan data pelanggan sungguhan.
 
