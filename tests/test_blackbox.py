@@ -151,6 +151,13 @@ class BB(unittest.TestCase):
         self.assertIn("Saran aksi retensi", r.text)
         self.assertIn("Faktor pendorong risiko", r.text)
 
+    def test_segmen_menampilkan_peta_cluster(self):
+        r = self.client("retensi@sinyal.id", "retensi123").get("/segmen")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("Peta cluster pelanggan", r.text)
+        self.assertIn("Lama berlangganan (bulan)", r.text)
+        self.assertIn('class="cluster-dot"', r.text)
+
     # UT-11 / UT-12  (FR-12)
     def test_ut11_tindak_lanjut(self):
         c = self.client("retensi@sinyal.id", "retensi123")

@@ -10,6 +10,7 @@ Dashboard peringatan dini churn pelanggan berbasis Flask. Aplikasi memberi skor 
 
 - Prediksi churn menggunakan beberapa model klasifikasi dan validasi silang.
 - Segmentasi pelanggan dengan Fuzzy C-Means.
+- Peta sebaran pelanggan per segmen berdasarkan lama berlangganan dan tagihan bulanan.
 - Skor gabungan model dan Fuzzy Sugeno, dengan penjelasan faktor risiko.
 - Daftar pelanggan dengan filter, profil, rekomendasi aksi, dan ekspor CSV/Excel.
 - Tiga peran: Tim retensi, Analis data, dan Admin sistem.
@@ -34,9 +35,9 @@ Akun lokal:
 
 | Peran | Email | Kata sandi |
 |---|---|---|
-| Admin sistem | `admin@sinyal.id` | `admin123` |
-| Analis data | `analis@sinyal.id` | `analis123` |
-| Tim retensi | `retensi@sinyal.id` | `retensi123` |
+| Admin sistem | `admin@sinyal.id` | `admin12345678` |
+| Analis data | `analis@sinyal.id` | `analis12345678` |
+| Tim retensi | `retensi@sinyal.id` | `retensi12345678` |
 
 Kredensial tersebut hanya untuk development/test. Jangan gunakan di deployment publik.
 Untuk aplikasi live, gunakan email akun yang sama dengan kata sandi produksi yang disetel di Railway.
@@ -67,6 +68,8 @@ Railway menggunakan Railpack untuk mendeteksi dan membangun aplikasi Python.
    | `INITIAL_RETENTION_PASSWORD` | Kata sandi unik, minimal 12 karakter |
 
    Buat nilai `SECRET_KEY` dengan `python -c "import secrets; print(secrets.token_hex(32))"`. Simpan semua nilai rahasia hanya di Railway Variables, jangan commit ke Git.
+
+   Kata sandi `INITIAL_*_PASSWORD` hanya dipakai saat tabel pengguna masih kosong. Mengubah nilainya setelah akun dibuat tidak mengganti kata sandi akun yang sudah ada.
 
 5. Tambahkan persistent volume ke layanan aplikasi pada path `/data`. Atur health check path ke `/health` dengan timeout 300 detik.
 6. Deploy aplikasi. Proses pertama menyiapkan tabel, memuat dataset contoh, dan melatih model; proses ini bisa memerlukan beberapa menit.

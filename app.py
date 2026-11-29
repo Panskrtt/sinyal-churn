@@ -376,9 +376,50 @@ def create_app(data_dir=None, database_url=None):
     @login_required
     def segments():
         t = threshold()
-        segs = db().execute("""SELECT s.*, (SELECT COUNT(*) FROM customers c WHERE c.segmen=s.id AND prob>=?
-                               AND (churn_aktual IS NULL OR churn_aktual='No')) AS berisiko FROM segments s ORDER BY id""", (t,)).fetchall()
-        return render_template("segments.html", segs=[dict(s, rec=json.loads(s["rekomendasi"])) for s in segs])
+        seg_rows = db().execute("""SELECT s.*, (SELECT COUNT(*) FROM customers c WHERE c.segmen=s.id AND prob>=?
+                                   AND (churn_aktual IS NULL OR churn_aktual='No')) AS berisiko
+                                   FROM segments s ORDER BY id""", (t,)).fetchall()
+        colors = ["#22D3EE", "#A78BFA", "#FB7185", "#34D399", "#FBBF24", "#60A5FA", "#F472B6"]
+        segs = [dict(s, rec=json.loads(s["rekomendasi"]), color=colors[int(s["id"]) % len(colors)])
+                for s in seg_rows]
+        rows = db().execute("""SELECT customer_id, tenure, monthly_charges, segmen, keanggotaan
+                               FROM customers WHERE segmen IS NOT NULL
+                               AND tenure IS NOT NULL AND monthly_charges IS NOT NULL
+                               ORDER BY customer_id""").fetchall()
+        if len(rows) > 1200:
+            indexes = np.sort(np.random.default_rng(42).choice(len(rows), 1200, replace=False))
+            rows = [rows[int(i)] for i in indexes]
+
+        plot_points, x_ticks, y_ticks = [], [], []
+        if rows and segs:
+            left, top, width, height = 68, 24, 700, 300
+            tenures = [float(r["tenure"]) for r in rows]
+            charges = [float(r["monthly_charges"]) for r in rows]
+            x_max = max(12, int(np.ceil(max(tenures) / 12) * 12))
+            y_min = float(np.floor(min(charges) / 10) * 10)
+            y_max = float(np.ceil(max(charges) / 10) * 10)
+            if y_max <= y_min:
+                y_max = y_min + 10
+            seg_by_id = {int(s["id"]): s for s in segs}
+            for value in np.linspace(0, x_max, 5):
+                x_ticks.append(dict(x=round(left + value / x_max * width, 1), label=str(round(value))))
+            for value in np.linspace(y_min, y_max, 5):
+                y_ticks.append(dict(y=round(top + (y_max - value) / (y_max - y_min) * height, 1),
+                                    label=str(round(value))))
+            for r, tenure, charge in zip(rows, tenures, charges):
+                seg_id = int(r["segmen"])
+                seg = seg_by_id.get(seg_id)
+                if not seg:
+                    continue
+                membership = json.loads(r["keanggotaan"] or "[]")
+                degree = float(membership[seg_id]) if seg_id < len(membership) else 0.0
+                plot_points.append(dict(
+                    customer_id=r["customer_id"], segment=seg["nama"], color=seg["color"],
+                    x=round(left + tenure / x_max * width, 1),
+                    y=round(top + (y_max - charge) / (y_max - y_min) * height, 1),
+                    degree=degree, opacity=round(0.25 + 0.75 * degree, 2)))
+        return render_template("segments.html", segs=segs, plot_points=plot_points,
+                               x_ticks=x_ticks, y_ticks=y_ticks)
 
     @app.route("/fuzzy")
     @login_required

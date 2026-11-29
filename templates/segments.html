@@ -18,6 +18,44 @@
 </div>
 {% endif %}
 
+{% if plot_points %}
+<section class="cluster-map" aria-labelledby="cluster-title">
+  <div class="page-head">
+    <div>
+      <h2 id="cluster-title">Peta cluster pelanggan</h2>
+      <p class="muted small" style="margin:.4rem 0 0">
+        Sampel {{ plot_points|length|idn }} pelanggan. Warna menunjukkan segmen dominan; titik yang lebih terang memiliki keanggotaan fuzzy lebih kuat.
+      </p>
+    </div>
+  </div>
+  <p class="muted small">Sumbu menampilkan lama berlangganan dan tagihan bulanan. Model Fuzzy C-Means juga memakai fitur lain, jadi tumpang tindih di peta ini wajar dan tidak berarti segmennya sama.</p>
+  <div class="cluster-chart-wrap">
+    <svg class="cluster-chart" viewBox="0 0 820 390" role="img" aria-label="Peta cluster pelanggan berdasarkan lama berlangganan dan tagihan bulanan">
+      {% for tick in y_ticks %}
+      <line class="cluster-grid" x1="68" x2="768" y1="{{ tick.y }}" y2="{{ tick.y }}"/>
+      <text class="cluster-tick" x="58" y="{{ tick.y + 4 }}" text-anchor="end">{{ tick.label }}</text>
+      {% endfor %}
+      {% for tick in x_ticks %}
+      <line class="cluster-grid" x1="{{ tick.x }}" x2="{{ tick.x }}" y1="24" y2="324"/>
+      <text class="cluster-tick" x="{{ tick.x }}" y="346" text-anchor="middle">{{ tick.label }}</text>
+      {% endfor %}
+      <line class="cluster-axis" x1="68" x2="768" y1="324" y2="324"/>
+      <line class="cluster-axis" x1="68" x2="68" y1="24" y2="324"/>
+      {% for p in plot_points %}
+      <circle class="cluster-dot" cx="{{ p.x }}" cy="{{ p.y }}" r="3.1" fill="{{ p.color }}" fill-opacity="{{ p.opacity }}">
+        <title>{{ p.customer_id }} — {{ p.segment }} — keanggotaan {{ p.degree|pct(1) }}</title>
+      </circle>
+      {% endfor %}
+      <text class="cluster-axis-label" x="418" y="379" text-anchor="middle">Lama berlangganan (bulan)</text>
+      <text class="cluster-axis-label" transform="translate(17 174) rotate(-90)" text-anchor="middle">Tagihan bulanan (USD)</text>
+    </svg>
+  </div>
+  <div class="cluster-legend" aria-label="Legenda segmen">
+    {% for s in segs %}<span style="--cluster-color:{{ s.color }}">{{ s.nama }}</span>{% endfor %}
+  </div>
+</section>
+{% endif %}
+
 {% for s in segs %}
 <section class="seg-block">
   <div class="row" style="justify-content:space-between">
